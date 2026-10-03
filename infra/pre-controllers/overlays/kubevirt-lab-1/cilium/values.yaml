@@ -43,7 +43,17 @@ hubble:
 rollOutCiliumPods: true
 k8s:
   apiServerURLs: https://192.168.1.101:6443
-ipv4NativeRoutingCIDR: 172.16.0.0/16
-ipv6NativeRoutingCIDR: fdfd:cafe:00:0001::/64
+# Match the existing Cilium cluster-pool allocations, not the K3s Node PodCIDRs.
+ipv4NativeRoutingCIDR: 10.0.0.0/8
+ipv6NativeRoutingCIDR: fd00::/104
+ipam:
+  mode: cluster-pool
+  operator:
+    clusterPoolIPv4PodCIDRList: [10.0.0.0/8]
+    clusterPoolIPv6PodCIDRList: [fd00::/104]
+updateStrategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxUnavailable: 1
 operator:
   replicas: 1
