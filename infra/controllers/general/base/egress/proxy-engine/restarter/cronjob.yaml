@@ -23,10 +23,12 @@ spec:
           containers:
           - name: restarter
             image: rancher/kubectl:v1.36.0@sha256:05d2b313e2f397e0ade252136aed47abd72d56ead11d1b027ac70f66362c8495
-            command:
-            - /bin/sh
-            - -c
-            - "kubectl rollout restart statefulset/proxy-engine -n egress-system && echo \"Triggered sing-box restart at $(date)\""
+            # Use the image's kubectl entrypoint; it does not include a shell.
+            args:
+            - rollout
+            - restart
+            - statefulset/proxy-engine
+            - --namespace=egress-system
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
@@ -34,4 +36,11 @@ spec:
                 drop: ["ALL"]
               seccompProfile:
                 type: RuntimeDefault
+            resources:
+              requests:
+                cpu: 25m
+                memory: 64Mi
+              limits:
+                cpu: 250m
+                memory: 256Mi
           restartPolicy: OnFailure
