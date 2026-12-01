@@ -5,7 +5,7 @@ apiServerURLs: []
 devices: ovsbr+
 bpf:
   datapathMode: netkit-l2
-  masquerade: false
+  masquerade: true
   distributedLRU:
     enabled: true
   mapDynamicSizeRatio: 0.01
