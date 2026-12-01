@@ -5,7 +5,10 @@ apiServerURLs: []
 devices: ovsbr+
 bpf:
   datapathMode: netkit-l2
+  # Requires 169.254.7.127/32 on node loopback for Istio ambient probe replies.
+  # https://github.com/cilium/cilium/issues/36022
   masquerade: true
+  hostLegacyRouting: false
   distributedLRU:
     enabled: true
   mapDynamicSizeRatio: 0.01

@@ -17,6 +17,7 @@ spec:
       containers:
         - name: siyuan
           image: b3log/siyuan:v3.8.0@sha256:a2da59a722da6a2243f0c2a99286d9c8e73cc47dbc8757cc81ffd1137d6461a0
+          args: ["serve"]
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

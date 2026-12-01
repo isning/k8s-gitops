@@ -28,3 +28,23 @@ you may encounter some issues with KubeVirt:
 
 So do not use `cilium` as the network plugin on K3s if you want to use KubeVirt.
 
+
+## Istio ambient with BPF masquerading
+
+With `netkit-l2`, BPF masquerading and BPF host routing enabled, every node must
+keep `169.254.7.127/32` on loopback so replies to Istio ambient kubelet probes
+remain local. Without it, database health checks can time out even while
+PostgreSQL accepts local connections. Declare this in the node NixOS configuration:
+
+```nix
+networking.interfaces.lo.ipv4.addresses = [
+  { address = "169.254.7.127"; prefixLength = 32; }
+];
+```
+
+Verify with `ip route get 169.254.7.127`; the result must use the local table and
+`lo`. A runtime `ip address replace 169.254.7.127/32 dev lo` repairs the route only
+until the node network configuration is reapplied or the node reboots.
+
+References: https://github.com/cilium/cilium/issues/36022 and
+https://github.com/the-ccsn/k8s-gitops/blob/main/infra/pre-controllers/overlays/kubevirt-cluster-319/cilium/values.yaml.
