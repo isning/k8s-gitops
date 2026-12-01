@@ -33,7 +33,7 @@ spec:
       name_attribute_path: name
       groups_attribute_path: groups
       use_refresh_token: 'true'
-      auth_url: https://logto.isning.moe/oidc/auth
+      auth_url: https://logto.isning.moe/oidc/auth?prompt=consent
       token_url: https://logto.isning.moe/oidc/token
       api_url: https://logto.isning.moe/oidc/me
       allow_assign_grafana_admin: 'true'
