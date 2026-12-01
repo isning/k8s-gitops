@@ -102,11 +102,11 @@
     ];
   }
   {
-    imageName = "docker.dragonflydb.io/dragonflydb/operator";
+    imageName = "ghcr.io/dragonflydb/operator";
     imageDigest = "sha256:b11411142935f92ed0ec30a5ddeb31680e09ab66beecb827cb0224f1c4238638";
-    finalImageName = "docker.dragonflydb.io/dragonflydb/operator";
+    finalImageName = "ghcr.io/dragonflydb/operator";
     finalImageTag = "v1.6.1";
-    archiveHash = "sha256-d4VjIAjgxAylnFnRP42WMKLZMNYa/ViiapofUJ/Tq8M=";
+    archiveHash = "sha256-zQNpQHzgz/O7K67SYChbzbcFZh6NQjtS62tUySnun40=";
     os = "linux";
     arch = "amd64";
     sources = [
