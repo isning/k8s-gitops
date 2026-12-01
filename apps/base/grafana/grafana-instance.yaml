@@ -17,6 +17,8 @@ spec:
       enable_gzip: 'true'
     log:
       mode: console
+      # Opaque OAuth token warnings include the token in their error text.
+      filters: oauth.generic_oauth:error
     auth:
       disable_login_form: 'true'
     auth.generic_oauth:
