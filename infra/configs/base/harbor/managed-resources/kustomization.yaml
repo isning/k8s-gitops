@@ -6,3 +6,4 @@ resources:
 - harbor-management.yaml
 - proxy-caches.yaml
 - robot.yaml
+- project-access.yaml
