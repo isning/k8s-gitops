@@ -1279,11 +1279,11 @@
     ];
   }
   {
-    imageName = "registry.istio.io/release/install-cni";
-    imageDigest = "sha256:c37347421fe4d99b34d193b79437e7186fda762b2ae8231f28e2b9add287b9b5";
-    finalImageName = "registry.istio.io/release/install-cni";
-    finalImageTag = "1.30.0-rc.0-distroless";
-    archiveHash = "sha256-YHw4kFUcra/OgFPZCl0b4AYK9P9+P4yk8VQ+XI04uPY=";
+    imageName = "docker.io/istio/install-cni";
+    imageDigest = "sha256:42cb4521bfef160fbe60087f2d68ba630c7220ebc4260388a9897eb75063731e";
+    finalImageName = "docker.io/istio/install-cni";
+    finalImageTag = "1.31.3-distroless";
+    archiveHash = "sha256-LHnkNg3LQsHBJRN+9nLsb8jR5E0OLsoqrMDdG0cCAHY=";
     os = "linux";
     arch = "amd64";
     sources = [
@@ -1301,11 +1301,11 @@
     ];
   }
   {
-    imageName = "registry.istio.io/release/pilot";
-    imageDigest = "sha256:db64101f2e1828323950dc1bf12ed35bcf77121fc3cbb505bef31a5fb7dfe605";
-    finalImageName = "registry.istio.io/release/pilot";
-    finalImageTag = "1.30.0-rc.0-distroless";
-    archiveHash = "sha256-jkLTtqhOt8OcIbqJeFk/Ogdx7PtnVWPd6G9fky3TUm8=";
+    imageName = "docker.io/istio/pilot";
+    imageDigest = "sha256:1b0e5f3bddf0cc472dce4dc44bb1d6880b6b598df5fe2eb5e5b7b88627debf6a";
+    finalImageName = "docker.io/istio/pilot";
+    finalImageTag = "1.31.3-distroless";
+    archiveHash = "sha256-hY8JS1u3V6hDCDX/oh8M3PZKXHnX+J5dgJDtsy9gh+A=";
     os = "linux";
     arch = "amd64";
     sources = [
@@ -1323,11 +1323,11 @@
     ];
   }
   {
-    imageName = "registry.istio.io/release/proxyv2";
-    imageDigest = "sha256:9ac03a22e3cbc83def63242c4609ddf5b3a7bdac9fa06fa815eb72611fd44616";
-    finalImageName = "registry.istio.io/release/proxyv2";
-    finalImageTag = "1.30.0-rc.0-distroless";
-    archiveHash = "sha256-E0fv5Z0dL5eLpG9o57/36U30T2s0B7FqzSbiU0Hr0zQ=";
+    imageName = "docker.io/istio/proxyv2";
+    imageDigest = "sha256:ca2a25ce888e73e8c3c2b8a3a7d5e8f4b089adc80fa2baf00fe2efd74e55c57e";
+    finalImageName = "docker.io/istio/proxyv2";
+    finalImageTag = "1.31.3-distroless";
+    archiveHash = "sha256-JVcXR19S49Z8EA5b1wVWmn0Fcpyw32axP/TTBjE7VQY=";
     os = "linux";
     arch = "amd64";
     sources = [
@@ -1342,11 +1342,11 @@
     targets = [];
   }
   {
-    imageName = "registry.istio.io/release/ztunnel";
-    imageDigest = "sha256:d2e1bdab8c85c335c173828a3fd34898a46fbb9139b409f646b4e8e4d328ad7e";
-    finalImageName = "registry.istio.io/release/ztunnel";
-    finalImageTag = "1.30.0-rc.0";
-    archiveHash = "sha256-si/XGIUvSOAPwTd0GCezeiKxBDT2GnCNWrHuNNts5ws=";
+    imageName = "docker.io/istio/ztunnel";
+    imageDigest = "sha256:2c27371b3139ecbf4f5a017354bd540889482441712e88cd8e654ead5a3eb5b2";
+    finalImageName = "docker.io/istio/ztunnel";
+    finalImageTag = "1.31.3";
+    archiveHash = "sha256-PvUVSgj/EtS8U/AaC3UAVlBN5nPvjaGByicVerw51S0=";
     os = "linux";
     arch = "amd64";
     sources = [
