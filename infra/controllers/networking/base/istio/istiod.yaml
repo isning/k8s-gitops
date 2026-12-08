@@ -46,6 +46,23 @@ spec:
         PILOT_ENABLE_ALPHA_GATEWAY_API: "true"
     meshConfig:
       extensionProviders:
+        - name: ingress-json
+          envoyFileAccessLog:
+            path: /dev/stdout
+            logFormat:
+              labels:
+                timestamp: '%START_TIME%'
+                istio.proxy.role: ingress
+                method: '%REQ(:METHOD)%'
+                host: '%REQ(:AUTHORITY)%'
+                path: '%REQ_WITHOUT_QUERY(:PATH)%'
+                response_code: '%RESPONSE_CODE%'
+                response_flags: '%RESPONSE_FLAGS%'
+                response_code_details: '%RESPONSE_CODE_DETAILS%'
+                duration_ms: '%DURATION%'
+                request_id: '%REQ(X-REQUEST-ID)%'
+                cloudflare_ray_id: '%REQ(CF-RAY)%'
+                upstream_cluster: '%UPSTREAM_CLUSTER_RAW%'
         - name: oauth2-proxy
           envoyExtAuthzHttp:
             service: oauth2-proxy.prod.svc.cluster.local

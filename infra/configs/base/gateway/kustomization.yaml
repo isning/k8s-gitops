@@ -7,3 +7,4 @@ resources:
 - ./coder-certificate.yaml
 - ./gateway-staging.yaml
 - ./oauth2-redirect-envoyfilter.yaml
+- ./telemetry.yaml

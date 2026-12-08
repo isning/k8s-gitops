@@ -23,5 +23,10 @@ Keep the Cilium `netkit-l2`/BPF masquerade settings and node loopback probe
 address described in the Cilium README. Validate database readiness and OIDC
 after any CNI or ztunnel rollout.
 
-Adapted from the-ccsn/k8s-gitops commits f689df4 and 73d3d45.
+Gateway-specific Telemetry enables JSON access logs, including local failures,
+for infra-gateway and the prod/staging default gateways only. URLs omit query
+strings; cookies, authorization headers and OAuth tokens are not logged.
+No tracing collector or mesh-wide access logging is introduced.
+
+Adapted from the-ccsn/k8s-gitops commits f689df4, 73d3d45 and 6ac01d3.
 Official upgrade guide: https://istio.io/latest/docs/ambient/upgrade/helm/.
