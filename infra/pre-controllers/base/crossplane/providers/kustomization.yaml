@@ -4,3 +4,4 @@ resources:
   - providers.yaml
   - functions.yaml
   - ../../../../configs/base/harbor/managed-resources/definition/
+  - runtime-configs.yaml

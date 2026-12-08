@@ -55,3 +55,27 @@ spec:
 
     persistence:
       storageClass: local-path-nocow
+  postRenderers:
+  - kustomize:
+      patches:
+      - target:
+          group: apps
+          version: v1
+          kind: Deployment
+          name: logto
+        patch: |
+          apiVersion: apps/v1
+          kind: Deployment
+          metadata:
+            name: logto
+          spec:
+            template:
+              spec:
+                initContainers:
+                - name: wait-for-pre-app-job
+                  resources:
+                    requests:
+                      cpu: 10m
+                      memory: 32Mi
+                    limits:
+                      cpu: 100m
