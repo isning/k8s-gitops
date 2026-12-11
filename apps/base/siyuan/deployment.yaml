@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: siyuan
-          image: b3log/siyuan:v3.8.0@sha256:a2da59a722da6a2243f0c2a99286d9c8e73cc47dbc8757cc81ffd1137d6461a0
+          image: b3log/siyuan:v3.9.0@sha256:2fec11cb76d476a25cec446e5267e0bb39de5fef43a87c893d35ed5fa8ab0589
           args: ["serve"]
           imagePullPolicy: IfNotPresent
           ports:
@@ -25,11 +25,28 @@ spec:
           env:
             - name: TZ
               value: "Asia/Shanghai"
-            - name: SIYUAN_ACCESS_AUTH_CODE
+            - name: SIYUAN_OIDC_ENABLED
+              value: "true"
+            - name: SIYUAN_OIDC_PROVIDER
+              value: "custom"
+            - name: SIYUAN_OIDC_ISSUER_URL
+              value: "https://logto.isning.moe/oidc"
+            - name: SIYUAN_OIDC_CLIENT_ID
               valueFrom:
                 secretKeyRef:
-                  name: siyuan-secret
-                  key: SIYUAN_ACCESS_AUTH_CODE
+                  name: siyuan-managed-oidc
+                  key: clientId
+            - name: SIYUAN_OIDC_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: siyuan-managed-oidc
+                  key: clientSecret
+            - name: SIYUAN_OIDC_SCOPES
+              value: "openid profile email roles"
+            - name: SIYUAN_OIDC_REDIRECT_URL
+              value: "https://note.isning.moe/api/system/oidc/callback"
+            - name: SIYUAN_OIDC_CLAIM_RULES
+              value: '[{"claim":"roles","operator":"equals","values":["siyuan:admin"]}]'
           resources:
             requests:
               cpu: 10m

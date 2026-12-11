@@ -5,6 +5,7 @@ resources:
 - ../../../../apps/base/grafana/identity/
 - ../../../../apps/base/vaultwarden/identity/
 - ../../../../apps/base/oauth2-proxy/identity/
+- ../../../../apps/base/siyuan/identity/
 - ../../../../infra/configs/base/harbor/identity/
 - ../../../../infra/configs/base/flux/identity/
 - ../../../../infra/configs/base/apiserver-oidc/identity/

@@ -1,0 +1,26 @@
+---
+apiVersion: application.logto.m.crossplane.io/v1alpha1
+kind: Application
+metadata:
+  name: siyuan
+  namespace: prod
+spec:
+  managementPolicies:
+  - Observe
+  - Create
+  - Update
+  - LateInitialize
+  forProvider:
+    name: SiYuan
+    type: Traditional
+    description: ''
+    isThirdParty: false
+    redirectUris:
+    - https://note.isning.moe/api/system/oidc/callback
+    postLogoutRedirectUris: []
+    corsAllowedOrigins: []
+    oidcClientMetadataExtra: '{"backchannelLogoutSessionRequired":false}'
+    customClientMetadataExtra: '{"idTokenTtl":3600,"refreshTokenTtlInDays":14,"alwaysIssueRefreshToken":false,"rotateRefreshToken":true,"allowTokenExchange":false}'
+  providerConfigRef:
+    name: isning-logto
+    kind: ClusterProviderConfig
