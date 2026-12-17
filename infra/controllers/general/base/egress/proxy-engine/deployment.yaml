@@ -64,9 +64,12 @@ spec:
             exit 1
           fi
           jq "(.route.rule_set // []) |= map(
-            if .url then
+            (if .url then
               .url |= sub(\"^https://raw\\\\.githubusercontent\\\\.com/(?<owner>[^/]+)/(?<repo>[^/]+)/(?<branch>[^/]+)/\"; \"https://gcore.jsdelivr.net/gh/\\(.owner)/\\(.repo)@\\(.branch)/\")
-            else . end
+            else . end)
+            | (if (.http_client.detour? == \"rw-direct\" or .http_client.detour? == \"direct\") then
+                .http_client |= del(.detour)
+              else . end)
           )" "$SRC" > /tmp/nodes.json
           mv /tmp/nodes.json /runtime-nodes/nodes.json
 
@@ -116,7 +119,7 @@ spec:
         - -D
         - /var/lib/sing-box
         - -c
-        - /etc/sing-box/main/main.json
+        - /etc/sing-box/temp/main.json
         - -c
         - /etc/sing-box/temp/nodes.json
         lifecycle:
