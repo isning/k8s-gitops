@@ -12,6 +12,18 @@ data:
     | (["127.0.0.0/8", "::1/128", "0.0.0.0/32", "::/128"] + $pod_cidrs) as $guard_cidrs
     | {port: [9090], ip_cidr: $guard_cidrs, action: "reject"} as $guard
     | del(.dns.fakeip, .experimental.cache_file.store_fakeip)
+    | .dns.servers = (
+        (.dns.servers // [])
+        | map(
+            if .tag == "dns-cn" then
+              {type: "https", tag: "dns-cn", server: "223.5.5.5", server_port: 443, tls: {server_name: "dns.alidns.com"}, detour: "rw-direct"}
+            elif .tag == "dns-main" then
+              . + {detour: "自动选择"}
+            else
+              .
+            end
+          )
+      )
     | .experimental = ((.experimental // {}) + {
         clash_api: {
           external_controller: "0.0.0.0:9090",
@@ -27,11 +39,7 @@ data:
         {type: "http", tag: "public-egress-http-ipv6", listen: "0.0.0.0", listen_port: 8893}
       ]
     | (.route.rule_set // []) |= map(
-        if .http_client then
-          (.download_detour = .http_client.detour | del(.http_client))
-        else
-          .
-        end
+        .download_detour = "自动选择" | del(.http_client)
       )
     | .route.rules = (
         [
