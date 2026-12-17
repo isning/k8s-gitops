@@ -45,9 +45,8 @@ spec:
         - -eu
         - -c
         - |
-          LAST_GOOD=/shared-nodes/config-last-good.json
+          LAST_GOOD=/shared-nodes/nodes-last-good.json
           RAW_TMP=/tmp/raw.json
-          OUT_TMP=/tmp/config.json
           if [ -z "${SUB_URL:-}" ]; then
             echo "FETCH_NODES_FAILURE reason=empty_sub_url"
             exit 1
@@ -64,8 +63,25 @@ spec:
             echo "FETCH_NODES_FAILURE reason=fetch_failed_no_cache"
             exit 1
           fi
-          jq --arg pod_ips "${POD_IPS:-}" -f /etc/sing-box/main/overlay.jq "$SRC" > "$OUT_TMP"
-          mv "$OUT_TMP" /runtime-nodes/config.json
+          jq "(.route.rule_set // []) |= map(
+            if .url then
+              .url |= sub(\"^https://raw\\\\.githubusercontent\\\\.com/(?<owner>[^/]+)/(?<repo>[^/]+)/(?<branch>[^/]+)/\"; \"https://gcore.jsdelivr.net/gh/\\(.owner)/\\(.repo)@\\(.branch)/\")
+            else . end
+          )" "$SRC" > /tmp/nodes.json
+          mv /tmp/nodes.json /runtime-nodes/nodes.json
+
+          jq --arg pod_ips "${POD_IPS:-}" "
+            (\$pod_ips | split(\",\") | map(gsub(\"^\\\\s+|\\\\s+$\"; \"\") | select(length > 0) | if contains(\":\") then . + \"/128\" else . + \"/32\" end)) as \$pod_cidrs
+            | ([\"127.0.0.0/8\", \"::1/128\", \"0.0.0.0/32\", \"::/128\"] + \$pod_cidrs) as \$guard_cidrs
+            | {port: [9090], ip_cidr: \$guard_cidrs, action: \"reject\"} as \$guard
+            | .route.rules = ([\$guard] + ((.route.rules // []) | map(
+                if .action == \"sniff\" then [., {inbound: [\"mixed-in\"], port: [9090], action: \"resolve\"}, \$guard]
+                elif .action == \"resolve\" then [., \$guard]
+                else [.]
+                end
+              ) | add // []))
+          " /etc/sing-box/main/main.json > /tmp/main.json
+          mv /tmp/main.json /runtime-nodes/main.json
         securityContext:
           allowPrivilegeEscalation: false
           readOnlyRootFilesystem: true
@@ -93,14 +109,16 @@ spec:
           mountPath: /tmp
       containers:
       - name: sing-box
-        image: ghcr.io/sagernet/sing-box:v1.13.12@sha256:da0e2331395c9025a85fa58892772b4cdbe5f2e530e93defeec3968175d06c6d
+        image: ghcr.io/sagernet/sing-box:v1.14.9@sha256:50b11435f399d25940b5e78abd313a0b6b5a53a7e2ad0394180c8bdef1fa742f
         command:
         - sing-box
         - run
         - -D
         - /var/lib/sing-box
         - -c
-        - /etc/sing-box/temp/config.json
+        - /etc/sing-box/main/main.json
+        - -c
+        - /etc/sing-box/temp/nodes.json
         lifecycle:
           preStop:
             exec:
@@ -152,6 +170,10 @@ spec:
             cpu: 500m
             memory: 256Mi
         volumeMounts:
+        - name: config-temp
+          mountPath: /etc/sing-box/main/main.json
+          subPath: main.json
+          readOnly: true
         - name: config-temp
           mountPath: /etc/sing-box/temp
           readOnly: true
