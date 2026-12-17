@@ -30,7 +30,8 @@ spec:
           type: RuntimeDefault
       initContainers:
       - name: fetch-nodes
-        image: docker.io/badouralix/curl-jq:latest@sha256:7f3c18b2a7d72e8f6f89d5395f171d37a83d6015b6de718e5f4c5396305981b7
+        image: docker.io/badouralix/curl-jq:alpine@sha256:d51127c25948d1e3008903970d7aab91444c930f831ada62896415c3ba4f25dd
+        imagePullPolicy: IfNotPresent
         envFrom:
         - secretRef:
             name: sub-converter-suburls-secret
