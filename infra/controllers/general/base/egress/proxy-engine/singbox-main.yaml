@@ -16,7 +16,7 @@ data:
         (.dns.servers // [])
         | map(
             if .tag == "dns-cn" then
-              {type: "https", tag: "dns-cn", server: "223.5.5.5", server_port: 443, tls: {server_name: "dns.alidns.com"}, detour: "rw-direct"}
+              {type: "https", tag: "dns-cn", server: "223.5.5.5", server_port: 443, tls: {server_name: "dns.alidns.com"}}
             elif .tag == "dns-main" then
               . + {detour: "自动选择"}
             else
