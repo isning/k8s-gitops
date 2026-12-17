@@ -30,7 +30,7 @@ spec:
           type: RuntimeDefault
       initContainers:
       - name: fetch-nodes
-        image: docker.io/library/python:3.14-alpine@sha256:dd4d2bd5b53d9b25a51da13addf2be586beebd5387e289e798e4083d94ca837a
+        image: docker.io/badouralix/curl-jq:latest@sha256:7f3c18b2a7d72e8f6f89d5395f171d37a83d6015b6de718e5f4c5396305981b7
         envFrom:
         - secretRef:
             name: sub-converter-suburls-secret
@@ -39,11 +39,32 @@ spec:
           valueFrom:
             fieldRef:
               fieldPath: status.podIPs
-        - name: HOME
-          value: /tmp
         command:
-        - python3
-        - /scripts/update_sub.py
+        - /bin/sh
+        - -eu
+        - -c
+        - |
+          LAST_GOOD=/shared-nodes/config-last-good.json
+          RAW_TMP=/tmp/raw.json
+          OUT_TMP=/tmp/config.json
+          if [ -z "${SUB_URL:-}" ]; then
+            echo "FETCH_NODES_FAILURE reason=empty_sub_url"
+            exit 1
+          fi
+          if curl -fsSL --retry 3 --retry-delay 2 --max-time 15 -A "sing-box" "$SUB_URL" -o "$RAW_TMP" \
+             && jq -e "(.outbounds | type == \"array\") and (.outbounds | length > 0)" "$RAW_TMP" >/dev/null; then
+            cp "$RAW_TMP" "${LAST_GOOD}.tmp" && mv "${LAST_GOOD}.tmp" "$LAST_GOOD"
+            SRC="$RAW_TMP"
+            echo "FETCH_NODES_SUCCESS source=feed"
+          elif [ -s "$LAST_GOOD" ]; then
+            SRC="$LAST_GOOD"
+            echo "FETCH_NODES_FALLBACK last_good_path=$LAST_GOOD"
+          else
+            echo "FETCH_NODES_FAILURE reason=fetch_failed_no_cache"
+            exit 1
+          fi
+          jq --arg pod_ips "${POD_IPS:-}" -f /etc/sing-box/main/overlay.jq "$SRC" > "$OUT_TMP"
+          mv "$OUT_TMP" /runtime-nodes/config.json
         securityContext:
           allowPrivilegeEscalation: false
           readOnlyRootFilesystem: true
@@ -63,9 +84,6 @@ spec:
         - name: config-main
           mountPath: /etc/sing-box/main
           readOnly: true
-        - name: script-volume
-          mountPath: /scripts
-          readOnly: true
         - name: nodes-cache
           mountPath: /shared-nodes
         - name: config-temp
@@ -81,9 +99,7 @@ spec:
         - -D
         - /var/lib/sing-box
         - -c
-        - /etc/sing-box/main/main.json
-        - -c
-        - /etc/sing-box/temp/nodes.json
+        - /etc/sing-box/temp/config.json
         lifecycle:
           preStop:
             exec:
@@ -130,15 +146,11 @@ spec:
         resources:
           requests:
             cpu: 50m
-            memory: 32Mi
+            memory: 64Mi
           limits:
             cpu: 500m
-            memory: 64Mi
+            memory: 256Mi
         volumeMounts:
-        - name: config-temp
-          mountPath: /etc/sing-box/main/main.json
-          subPath: main.json
-          readOnly: true
         - name: config-temp
           mountPath: /etc/sing-box/temp
           readOnly: true
@@ -156,9 +168,6 @@ spec:
       - name: nodes-cache
         persistentVolumeClaim:
           claimName: nodes-cache
-      - name: script-volume
-        configMap:
-          name: sub-converter-script-config
       - name: tmp
         emptyDir:
           sizeLimit: 50Mi

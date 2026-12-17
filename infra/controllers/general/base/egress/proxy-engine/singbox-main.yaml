@@ -4,219 +4,55 @@ metadata:
   name: sing-box-main-config
   namespace: egress-system
 data:
-  main.json: |
-    {
-      "experimental": {
-        "clash_api": {
-          "external_controller": "0.0.0.0:9090",
-          "access_control_allow_origin": [
+  overlay.jq: |
+    ($pod_ips
+      | split(",")
+      | map(gsub("^\\s+|\\s+$"; "") | select(length > 0) | if contains(":") then . + "/128" else . + "/32" end)
+    ) as $pod_cidrs
+    | (["127.0.0.0/8", "::1/128", "0.0.0.0/32", "::/128"] + $pod_cidrs) as $guard_cidrs
+    | {port: [9090], ip_cidr: $guard_cidrs, action: "reject"} as $guard
+    | del(.dns.fakeip, .experimental.cache_file.store_fakeip)
+    | .experimental = ((.experimental // {}) + {
+        clash_api: {
+          external_controller: "0.0.0.0:9090",
+          access_control_allow_origin: [
             "https://proxy-engine.isning.moe"
           ]
         }
-      },
-      "dns": {
-        "rules": [],
-        "servers": [
-          {
-            "type": "tls",
-            "server": "one.one.one.one",
-            "detour": "AllNodes",
-            "tag": "remote",
-            "domain_resolver": "local"
-          },
-          {
-            "type": "https",
-            "server": "223.5.5.5",
-            "server_port": 443,
-            "tls": {
-              "server_name": "dns.alidns.com"
-            },
-            "detour": "direct",
-            "tag": "local"
-          },
-          {
-            "type": "local",
-            "detour": "direct",
-            "tag": "local-raw"
-          },
-          {
-            "type": "https",
-            "server": "223.5.5.5",
-            "server_port": 443,
-            "tls": {
-              "server_name": "dns.alidns.com"
-            },
-            "detour": "direct",
-            "tag": "public-egress-dot"
-          }
-        ],
-        "final": "local",
-        "disable_cache": false
-      },
-      "outbounds": [
-        {
-          "type": "direct",
-          "tag": "direct",
-          "domain_resolver": "local"
-        }
-      ],
-      "inbounds": [
-        {
-          "listen": "0.0.0.0",
-          "listen_port": 7890,
-          "tag": "mixed-in",
-          "type": "mixed"
-        },
-        {
-          "listen": "0.0.0.0",
-          "listen_port": 8891,
-          "tag": "public-egress-http",
-          "type": "http"
-        },
-        {
-          "listen": "0.0.0.0",
-          "listen_port": 8892,
-          "tag": "public-egress-http-ipv4",
-          "type": "http"
-        },
-        {
-          "listen": "0.0.0.0",
-          "listen_port": 8893,
-          "tag": "public-egress-http-ipv6",
-          "type": "http"
-        }
-      ],
-      "route": {
-        "auto_detect_interface": false,
-        "default_domain_resolver": {
-          "server": "local"
-        },
-        "rules": [
-          {
-            "inbound": [
-              "public-egress-http"
-            ],
-            "action": "resolve",
-            "server": "public-egress-dot",
-            "strategy": "prefer_ipv4"
-          },
-          {
-            "inbound": [
-              "public-egress-http"
-            ],
-            "action": "route",
-            "outbound": "direct"
-          },
-          {
-            "inbound": [
-              "public-egress-http-ipv4"
-            ],
-            "action": "resolve",
-            "server": "public-egress-dot",
-            "strategy": "ipv4_only"
-          },
-          {
-            "inbound": [
-              "public-egress-http-ipv6"
-            ],
-            "action": "resolve",
-            "server": "public-egress-dot",
-            "strategy": "ipv6_only"
-          },
-          {
-            "inbound": [
-              "public-egress-http-ipv4",
-              "public-egress-http-ipv6"
-            ],
-            "outbound": "direct"
-          },
-          {
-            "action": "sniff"
-          },
-          {
-            "protocol": "dns",
-            "action": "hijack-dns"
-          },
-          {
-            "rule_set": [
-              "anthropic",
-              "google-gemini",
-              "google-deepmind"
-            ],
-            "outbound": "UnitedStates"
-          },
-          {
-            "rule_set": [
-              "geosite-geolocation-!cn"
-            ],
-            "outbound": "AllNodes"
-          },
-          {
-            "rule_set": [
-              "geosite-geolocation-cn",
-              "geoip-cn"
-            ],
-            "outbound": "direct"
-          },
-          {
-            "action": "resolve",
-            "strategy": "prefer_ipv4"
-          },
-          {
-            "ip_is_private": true,
-            "outbound": "direct"
-          },
-          {
-            "rule_set": [
-              "geoip-cn"
-            ],
-            "outbound": "direct"
-          }
-        ],
-        "final": "AllNodes",
-        "rule_set": [
-          {
-            "tag": "geosite-geolocation-cn",
-            "type": "remote",
-            "format": "binary",
-            "url": "https://gcore.jsdelivr.net/gh/SagerNet/sing-geosite@rule-set/geosite-geolocation-cn.srs",
-            "download_detour": "direct"
-          },
-          {
-            "tag": "geosite-geolocation-!cn",
-            "type": "remote",
-            "format": "binary",
-            "url": "https://gcore.jsdelivr.net/gh/SagerNet/sing-geosite@rule-set/geosite-geolocation-!cn.srs",
-            "download_detour": "direct"
-          },
-          {
-            "tag": "anthropic",
-            "type": "remote",
-            "format": "binary",
-            "url": "https://gcore.jsdelivr.net/gh/SagerNet/sing-geosite@rule-set/geosite-anthropic.srs",
-            "download_detour": "direct"
-          },
-          {
-            "tag": "google-gemini",
-            "type": "remote",
-            "format": "binary",
-            "url": "https://gcore.jsdelivr.net/gh/SagerNet/sing-geosite@rule-set/geosite-google-gemini.srs",
-            "download_detour": "direct"
-          },
-          {
-            "tag": "google-deepmind",
-            "type": "remote",
-            "format": "binary",
-            "url": "https://gcore.jsdelivr.net/gh/SagerNet/sing-geosite@rule-set/geosite-google-deepmind.srs",
-            "download_detour": "direct"
-          },
-          {
-            "tag": "geoip-cn",
-            "type": "remote",
-            "format": "binary",
-            "url": "https://gcore.jsdelivr.net/gh/Loyalsoldier/geoip@release/srs/cn.srs",
-            "download_detour": "direct"
-          }
+      })
+    | .inbounds = [
+        {type: "mixed", tag: "mixed-in", listen: "0.0.0.0", listen_port: 7890},
+        {type: "http", tag: "public-egress-http", listen: "0.0.0.0", listen_port: 8891},
+        {type: "http", tag: "public-egress-http-ipv4", listen: "0.0.0.0", listen_port: 8892},
+        {type: "http", tag: "public-egress-http-ipv6", listen: "0.0.0.0", listen_port: 8893}
+      ]
+    | (.route.rule_set // []) |= map(
+        if .http_client then
+          (.download_detour = .http_client.detour | del(.http_client))
+        else
+          .
+        end
+      )
+    | .route.rules = (
+        [
+          $guard,
+          {inbound: ["public-egress-http"], action: "resolve", server: "dns-cn", strategy: "prefer_ipv4"},
+          {inbound: ["public-egress-http"], action: "route", outbound: "rw-direct"},
+          {inbound: ["public-egress-http-ipv4"], action: "resolve", server: "dns-cn", strategy: "ipv4_only"},
+          {inbound: ["public-egress-http-ipv6"], action: "resolve", server: "dns-cn", strategy: "ipv6_only"},
+          {inbound: ["public-egress-http-ipv4", "public-egress-http-ipv6"], action: "route", outbound: "rw-direct"}
         ]
-      }
-    }
+        + (
+            (.route.rules // [])
+            | map(
+                if .action == "sniff" then
+                  [., {inbound: ["mixed-in"], port: [9090], action: "resolve"}, $guard]
+                elif .action == "resolve" then
+                  [., $guard]
+                else
+                  [.]
+                end
+              )
+            | add // []
+          )
+      )
