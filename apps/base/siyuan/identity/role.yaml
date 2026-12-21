@@ -1,0 +1,17 @@
+---
+apiVersion: role.logto.m.crossplane.io/v1alpha1
+kind: Role
+metadata:
+  name: siyuan-admin
+  namespace: prod
+spec:
+  managementPolicies: [Observe, Create, Update, LateInitialize]
+  forProvider:
+    name: siyuan:admin
+    description: Admin access to SiYuan Note workspace via OIDC
+    type: User
+    isDefault: false
+    scopeIds: []
+  providerConfigRef:
+    name: isning-logto
+    kind: ClusterProviderConfig
