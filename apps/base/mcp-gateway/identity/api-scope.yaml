@@ -8,7 +8,7 @@ spec:
   managementPolicies: [Observe, Create, Update, LateInitialize]
   forProvider:
     name: mcp:tools
-    description: Legacy full-access scope for Unified MCP Gateway
+    description: Legacy full access to Unified MCP Gateway tools
     resourceIdRef:
       name: mcp-gateway
       policy:
@@ -26,7 +26,7 @@ spec:
   managementPolicies: [Observe, Create, Update, LateInitialize]
   forProvider:
     name: mcp:read
-    description: Read files, directories, search results, process output, and download files
+    description: Read files, search, inspect processes, and download files via MCP Gateway
     resourceIdRef:
       name: mcp-gateway
       policy:
@@ -44,7 +44,7 @@ spec:
   managementPolicies: [Observe, Create, Update, LateInitialize]
   forProvider:
     name: mcp:write
-    description: Write, edit, move files and upload or copy files across devices
+    description: Modify files, upload files, and transfer files across devices via MCP Gateway
     resourceIdRef:
       name: mcp-gateway
       policy:
@@ -62,7 +62,7 @@ spec:
   managementPolicies: [Observe, Create, Update, LateInitialize]
   forProvider:
     name: mcp:exec
-    description: Start, interact with, and terminate processes on controlled devices
+    description: Execute and manage processes/REPLs on controlled devices via MCP Gateway
     resourceIdRef:
       name: mcp-gateway
       policy:
@@ -80,7 +80,7 @@ spec:
   managementPolicies: [Observe, Create, Update, LateInitialize]
   forProvider:
     name: mcp:devices:all
-    description: Access all devices registered on Unified MCP Gateway
+    description: Access all controlled devices registered on MCP Gateway
     resourceIdRef:
       name: mcp-gateway
       policy:
@@ -98,7 +98,7 @@ spec:
   managementPolicies: [Observe, Create, Update, LateInitialize]
   forProvider:
     name: mcp:device:saika
-    description: Access controlled NixOS workstation saika
+    description: Access controlled workstation saika via MCP Gateway
     resourceIdRef:
       name: mcp-gateway
       policy:
@@ -116,7 +116,7 @@ spec:
   managementPolicies: [Observe, Create, Update, LateInitialize]
   forProvider:
     name: mcp:device:amiya
-    description: Access controlled macOS workstation amiya
+    description: Access controlled workstation amiya via MCP Gateway
     resourceIdRef:
       name: mcp-gateway
       policy:
