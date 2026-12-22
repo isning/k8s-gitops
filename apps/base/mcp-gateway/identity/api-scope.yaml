@@ -8,7 +8,7 @@ spec:
   managementPolicies: [Observe, Create, Update, LateInitialize]
   forProvider:
     name: mcp:tools
-    description: Umbrella full-access scope for Unified MCP Gateway
+    description: Legacy full-access scope for Unified MCP Gateway
     resourceIdRef:
       name: mcp-gateway
       policy:
@@ -26,7 +26,7 @@ spec:
   managementPolicies: [Observe, Create, Update, LateInitialize]
   forProvider:
     name: mcp:read
-    description: Read-only access to files, search, process status, and device health
+    description: Read files, directories, search results, process output, and download files
     resourceIdRef:
       name: mcp-gateway
       policy:
@@ -44,7 +44,7 @@ spec:
   managementPolicies: [Observe, Create, Update, LateInitialize]
   forProvider:
     name: mcp:write
-    description: Create, edit, and move files or directories on authorized devices
+    description: Write, edit, move files and upload or copy files across devices
     resourceIdRef:
       name: mcp-gateway
       policy:
@@ -62,7 +62,25 @@ spec:
   managementPolicies: [Observe, Create, Update, LateInitialize]
   forProvider:
     name: mcp:exec
-    description: Start, interact with, and terminate processes on authorized devices
+    description: Start, interact with, and terminate processes on controlled devices
+    resourceIdRef:
+      name: mcp-gateway
+      policy:
+        resolve: Always
+  providerConfigRef:
+    name: isning-logto
+    kind: ClusterProviderConfig
+---
+apiVersion: api.logto.m.crossplane.io/v1alpha1
+kind: Scope
+metadata:
+  name: mcp-gateway-devices-all
+  namespace: prod
+spec:
+  managementPolicies: [Observe, Create, Update, LateInitialize]
+  forProvider:
+    name: mcp:devices:all
+    description: Access all devices registered on Unified MCP Gateway
     resourceIdRef:
       name: mcp-gateway
       policy:
@@ -80,7 +98,7 @@ spec:
   managementPolicies: [Observe, Create, Update, LateInitialize]
   forProvider:
     name: mcp:device:saika
-    description: Authorize access to MCP tools on NixOS workstation saika
+    description: Access controlled NixOS workstation saika
     resourceIdRef:
       name: mcp-gateway
       policy:
@@ -98,7 +116,7 @@ spec:
   managementPolicies: [Observe, Create, Update, LateInitialize]
   forProvider:
     name: mcp:device:amiya
-    description: Authorize access to MCP tools on macOS workstation amiya
+    description: Access controlled macOS workstation amiya
     resourceIdRef:
       name: mcp-gateway
       policy:
