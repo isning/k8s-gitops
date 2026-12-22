@@ -11,7 +11,10 @@ spec:
     description: Admin access to Unified MCP Gateway via OIDC
     type: User
     isDefault: false
-    scopeIds: []
+    scopeIdsRefs:
+      - name: mcp-gateway-tools
+        policy:
+          resolve: Always
   providerConfigRef:
     name: isning-logto
     kind: ClusterProviderConfig

@@ -4,4 +4,6 @@ kind: Kustomization
 resources:
 - oidc-application.yaml
 - oidc-credential.yaml
+- api-resource.yaml
+- api-scope.yaml
 - role.yaml
