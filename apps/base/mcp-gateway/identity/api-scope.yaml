@@ -124,3 +124,57 @@ spec:
   providerConfigRef:
     name: isning-logto
     kind: ClusterProviderConfig
+---
+apiVersion: api.logto.m.crossplane.io/v1alpha1
+kind: Scope
+metadata:
+  name: mcp-gateway-device-us
+  namespace: prod
+spec:
+  managementPolicies: [Observe, Create, Update, LateInitialize]
+  forProvider:
+    name: mcp:device:us
+    description: Access US VPS (host-us-1) via MCP Gateway
+    resourceIdRef:
+      name: mcp-gateway
+      policy:
+        resolve: Always
+  providerConfigRef:
+    name: isning-logto
+    kind: ClusterProviderConfig
+---
+apiVersion: api.logto.m.crossplane.io/v1alpha1
+kind: Scope
+metadata:
+  name: mcp-gateway-device-uk-gtt
+  namespace: prod
+spec:
+  managementPolicies: [Observe, Create, Update, LateInitialize]
+  forProvider:
+    name: mcp:device:uk_gtt
+    description: Access UK GTT VPS (host-uk-gtt-1) via MCP Gateway
+    resourceIdRef:
+      name: mcp-gateway
+      policy:
+        resolve: Always
+  providerConfigRef:
+    name: isning-logto
+    kind: ClusterProviderConfig
+---
+apiVersion: api.logto.m.crossplane.io/v1alpha1
+kind: Scope
+metadata:
+  name: mcp-gateway-device-de-fra
+  namespace: prod
+spec:
+  managementPolicies: [Observe, Create, Update, LateInitialize]
+  forProvider:
+    name: mcp:device:de_fra
+    description: Access DE FRA VPS (host-fra-1) via MCP Gateway
+    resourceIdRef:
+      name: mcp-gateway
+      policy:
+        resolve: Always
+  providerConfigRef:
+    name: isning-logto
+    kind: ClusterProviderConfig

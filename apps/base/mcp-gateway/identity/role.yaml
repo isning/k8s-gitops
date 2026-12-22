@@ -33,6 +33,15 @@ spec:
       - name: mcp-gateway-device-amiya
         policy:
           resolve: Always
+      - name: mcp-gateway-device-us
+        policy:
+          resolve: Always
+      - name: mcp-gateway-device-uk-gtt
+        policy:
+          resolve: Always
+      - name: mcp-gateway-device-de-fra
+        policy:
+          resolve: Always
   providerConfigRef:
     name: isning-logto
     kind: ClusterProviderConfig
@@ -169,6 +178,15 @@ spec:
       - name: mcp-gateway-device-amiya
         policy:
           resolve: Always
+      - name: mcp-gateway-device-us
+        policy:
+          resolve: Always
+      - name: mcp-gateway-device-uk-gtt
+        policy:
+          resolve: Always
+      - name: mcp-gateway-device-de-fra
+        policy:
+          resolve: Always
   providerConfigRef:
     name: isning-logto
     kind: ClusterProviderConfig
@@ -273,6 +291,102 @@ spec:
         policy:
           resolve: Always
       - name: mcp-gateway-exec
+        policy:
+          resolve: Always
+  providerConfigRef:
+    name: isning-logto
+    kind: ClusterProviderConfig
+
+---
+apiVersion: role.logto.m.crossplane.io/v1alpha1
+kind: Role
+metadata:
+  name: mcp-gateway-vps-only
+  namespace: prod
+spec:
+  managementPolicies: [Observe, Create, Update, LateInitialize]
+  forProvider:
+    name: mcp-gateway:vps-only
+    description: Full read, write, and exec access across US, UK GTT, and DE FRA VPS nodes
+    type: User
+    isDefault: false
+    scopeIdsRefs:
+      - name: mcp-gateway-read
+        policy:
+          resolve: Always
+      - name: mcp-gateway-write
+        policy:
+          resolve: Always
+      - name: mcp-gateway-exec
+        policy:
+          resolve: Always
+      - name: mcp-gateway-device-us
+        policy:
+          resolve: Always
+      - name: mcp-gateway-device-uk-gtt
+        policy:
+          resolve: Always
+      - name: mcp-gateway-device-de-fra
+        policy:
+          resolve: Always
+  providerConfigRef:
+    name: isning-logto
+    kind: ClusterProviderConfig
+---
+apiVersion: role.logto.m.crossplane.io/v1alpha1
+kind: Role
+metadata:
+  name: mcp-gateway-device-us
+  namespace: prod
+spec:
+  managementPolicies: [Observe, Create, Update, LateInitialize]
+  forProvider:
+    name: mcp-gateway:device:us
+    description: Composable device grant for US VPS (host-us-1)
+    type: User
+    isDefault: false
+    scopeIdsRefs:
+      - name: mcp-gateway-device-us
+        policy:
+          resolve: Always
+  providerConfigRef:
+    name: isning-logto
+    kind: ClusterProviderConfig
+---
+apiVersion: role.logto.m.crossplane.io/v1alpha1
+kind: Role
+metadata:
+  name: mcp-gateway-device-uk-gtt
+  namespace: prod
+spec:
+  managementPolicies: [Observe, Create, Update, LateInitialize]
+  forProvider:
+    name: mcp-gateway:device:uk_gtt
+    description: Composable device grant for UK GTT VPS (host-uk-gtt-1)
+    type: User
+    isDefault: false
+    scopeIdsRefs:
+      - name: mcp-gateway-device-uk-gtt
+        policy:
+          resolve: Always
+  providerConfigRef:
+    name: isning-logto
+    kind: ClusterProviderConfig
+---
+apiVersion: role.logto.m.crossplane.io/v1alpha1
+kind: Role
+metadata:
+  name: mcp-gateway-device-de-fra
+  namespace: prod
+spec:
+  managementPolicies: [Observe, Create, Update, LateInitialize]
+  forProvider:
+    name: mcp-gateway:device:de_fra
+    description: Composable device grant for DE FRA VPS (host-fra-1)
+    type: User
+    isDefault: false
+    scopeIdsRefs:
+      - name: mcp-gateway-device-de-fra
         policy:
           resolve: Always
   providerConfigRef:
