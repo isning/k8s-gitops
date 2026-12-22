@@ -8,11 +8,187 @@ spec:
   managementPolicies: [Observe, Create, Update, LateInitialize]
   forProvider:
     name: mcp-gateway:admin
-    description: Admin access to Unified MCP Gateway via OIDC
+    description: Full read, write, and process execution across all MCP Gateway devices
     type: User
     isDefault: false
     scopeIdsRefs:
       - name: mcp-gateway-tools
+        policy:
+          resolve: Always
+      - name: mcp-gateway-read
+        policy:
+          resolve: Always
+      - name: mcp-gateway-write
+        policy:
+          resolve: Always
+      - name: mcp-gateway-exec
+        policy:
+          resolve: Always
+      - name: mcp-gateway-device-saika
+        policy:
+          resolve: Always
+      - name: mcp-gateway-device-amiya
+        policy:
+          resolve: Always
+  providerConfigRef:
+    name: isning-logto
+    kind: ClusterProviderConfig
+---
+apiVersion: role.logto.m.crossplane.io/v1alpha1
+kind: Role
+metadata:
+  name: mcp-gateway-editor
+  namespace: prod
+spec:
+  managementPolicies: [Observe, Create, Update, LateInitialize]
+  forProvider:
+    name: mcp-gateway:editor
+    description: Read and file-edit access across MCP Gateway devices without shell execution
+    type: User
+    isDefault: false
+    scopeIdsRefs:
+      - name: mcp-gateway-read
+        policy:
+          resolve: Always
+      - name: mcp-gateway-write
+        policy:
+          resolve: Always
+      - name: mcp-gateway-device-saika
+        policy:
+          resolve: Always
+      - name: mcp-gateway-device-amiya
+        policy:
+          resolve: Always
+  providerConfigRef:
+    name: isning-logto
+    kind: ClusterProviderConfig
+---
+apiVersion: role.logto.m.crossplane.io/v1alpha1
+kind: Role
+metadata:
+  name: mcp-gateway-viewer
+  namespace: prod
+spec:
+  managementPolicies: [Observe, Create, Update, LateInitialize]
+  forProvider:
+    name: mcp-gateway:viewer
+    description: Read-only diagnostics and file/search access across MCP Gateway devices
+    type: User
+    isDefault: false
+    scopeIdsRefs:
+      - name: mcp-gateway-read
+        policy:
+          resolve: Always
+      - name: mcp-gateway-device-saika
+        policy:
+          resolve: Always
+      - name: mcp-gateway-device-amiya
+        policy:
+          resolve: Always
+  providerConfigRef:
+    name: isning-logto
+    kind: ClusterProviderConfig
+---
+apiVersion: role.logto.m.crossplane.io/v1alpha1
+kind: Role
+metadata:
+  name: mcp-gateway-device-saika
+  namespace: prod
+spec:
+  managementPolicies: [Observe, Create, Update, LateInitialize]
+  forProvider:
+    name: mcp-gateway:device:saika
+    description: Device-level grant for NixOS workstation saika (combine with action role)
+    type: User
+    isDefault: false
+    scopeIdsRefs:
+      - name: mcp-gateway-device-saika
+        policy:
+          resolve: Always
+  providerConfigRef:
+    name: isning-logto
+    kind: ClusterProviderConfig
+---
+apiVersion: role.logto.m.crossplane.io/v1alpha1
+kind: Role
+metadata:
+  name: mcp-gateway-device-amiya
+  namespace: prod
+spec:
+  managementPolicies: [Observe, Create, Update, LateInitialize]
+  forProvider:
+    name: mcp-gateway:device:amiya
+    description: Device-level grant for macOS workstation amiya (combine with action role)
+    type: User
+    isDefault: false
+    scopeIdsRefs:
+      - name: mcp-gateway-device-amiya
+        policy:
+          resolve: Always
+  providerConfigRef:
+    name: isning-logto
+    kind: ClusterProviderConfig
+---
+apiVersion: role.logto.m.crossplane.io/v1alpha1
+kind: Role
+metadata:
+  name: mcp-gateway-action-read
+  namespace: prod
+spec:
+  managementPolicies: [Observe, Create, Update, LateInitialize]
+  forProvider:
+    name: mcp-gateway:action:read
+    description: Composable read-only action grant (combine with device role)
+    type: User
+    isDefault: false
+    scopeIdsRefs:
+      - name: mcp-gateway-read
+        policy:
+          resolve: Always
+  providerConfigRef:
+    name: isning-logto
+    kind: ClusterProviderConfig
+---
+apiVersion: role.logto.m.crossplane.io/v1alpha1
+kind: Role
+metadata:
+  name: mcp-gateway-action-write
+  namespace: prod
+spec:
+  managementPolicies: [Observe, Create, Update, LateInitialize]
+  forProvider:
+    name: mcp-gateway:action:write
+    description: Composable read and file-write action grant (combine with device role)
+    type: User
+    isDefault: false
+    scopeIdsRefs:
+      - name: mcp-gateway-read
+        policy:
+          resolve: Always
+      - name: mcp-gateway-write
+        policy:
+          resolve: Always
+  providerConfigRef:
+    name: isning-logto
+    kind: ClusterProviderConfig
+---
+apiVersion: role.logto.m.crossplane.io/v1alpha1
+kind: Role
+metadata:
+  name: mcp-gateway-action-exec
+  namespace: prod
+spec:
+  managementPolicies: [Observe, Create, Update, LateInitialize]
+  forProvider:
+    name: mcp-gateway:action:exec
+    description: Composable read and process-exec action grant (combine with device role)
+    type: User
+    isDefault: false
+    scopeIdsRefs:
+      - name: mcp-gateway-read
+        policy:
+          resolve: Always
+      - name: mcp-gateway-exec
         policy:
           resolve: Always
   providerConfigRef:

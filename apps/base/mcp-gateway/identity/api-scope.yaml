@@ -8,7 +8,97 @@ spec:
   managementPolicies: [Observe, Create, Update, LateInitialize]
   forProvider:
     name: mcp:tools
-    description: Invoke tools exposed through Unified MCP Gateway
+    description: Umbrella full-access scope for Unified MCP Gateway
+    resourceIdRef:
+      name: mcp-gateway
+      policy:
+        resolve: Always
+  providerConfigRef:
+    name: isning-logto
+    kind: ClusterProviderConfig
+---
+apiVersion: api.logto.m.crossplane.io/v1alpha1
+kind: Scope
+metadata:
+  name: mcp-gateway-read
+  namespace: prod
+spec:
+  managementPolicies: [Observe, Create, Update, LateInitialize]
+  forProvider:
+    name: mcp:read
+    description: Read-only access to files, search, process status, and device health
+    resourceIdRef:
+      name: mcp-gateway
+      policy:
+        resolve: Always
+  providerConfigRef:
+    name: isning-logto
+    kind: ClusterProviderConfig
+---
+apiVersion: api.logto.m.crossplane.io/v1alpha1
+kind: Scope
+metadata:
+  name: mcp-gateway-write
+  namespace: prod
+spec:
+  managementPolicies: [Observe, Create, Update, LateInitialize]
+  forProvider:
+    name: mcp:write
+    description: Create, edit, and move files or directories on authorized devices
+    resourceIdRef:
+      name: mcp-gateway
+      policy:
+        resolve: Always
+  providerConfigRef:
+    name: isning-logto
+    kind: ClusterProviderConfig
+---
+apiVersion: api.logto.m.crossplane.io/v1alpha1
+kind: Scope
+metadata:
+  name: mcp-gateway-exec
+  namespace: prod
+spec:
+  managementPolicies: [Observe, Create, Update, LateInitialize]
+  forProvider:
+    name: mcp:exec
+    description: Start, interact with, and terminate processes on authorized devices
+    resourceIdRef:
+      name: mcp-gateway
+      policy:
+        resolve: Always
+  providerConfigRef:
+    name: isning-logto
+    kind: ClusterProviderConfig
+---
+apiVersion: api.logto.m.crossplane.io/v1alpha1
+kind: Scope
+metadata:
+  name: mcp-gateway-device-saika
+  namespace: prod
+spec:
+  managementPolicies: [Observe, Create, Update, LateInitialize]
+  forProvider:
+    name: mcp:device:saika
+    description: Authorize access to MCP tools on NixOS workstation saika
+    resourceIdRef:
+      name: mcp-gateway
+      policy:
+        resolve: Always
+  providerConfigRef:
+    name: isning-logto
+    kind: ClusterProviderConfig
+---
+apiVersion: api.logto.m.crossplane.io/v1alpha1
+kind: Scope
+metadata:
+  name: mcp-gateway-device-amiya
+  namespace: prod
+spec:
+  managementPolicies: [Observe, Create, Update, LateInitialize]
+  forProvider:
+    name: mcp:device:amiya
+    description: Authorize access to MCP tools on macOS workstation amiya
     resourceIdRef:
       name: mcp-gateway
       policy:
