@@ -1,0 +1,17 @@
+---
+apiVersion: role.logto.m.crossplane.io/v1alpha1
+kind: Role
+metadata:
+  name: mcp-gateway-admin
+  namespace: prod
+spec:
+  managementPolicies: [Observe, Create, Update, LateInitialize]
+  forProvider:
+    name: mcp-gateway:admin
+    description: Admin access to Unified MCP Gateway via OIDC
+    type: User
+    isDefault: false
+    scopeIds: []
+  providerConfigRef:
+    name: isning-logto
+    kind: ClusterProviderConfig

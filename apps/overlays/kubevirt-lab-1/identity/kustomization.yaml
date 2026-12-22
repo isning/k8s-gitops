@@ -6,6 +6,7 @@ resources:
 - ../../../../apps/base/vaultwarden/identity/
 - ../../../../apps/base/oauth2-proxy/identity/
 - ../../../../apps/base/siyuan/identity/
+- ../../../../apps/base/mcp-gateway/identity/
 - ../../../../infra/configs/base/harbor/identity/
 - ../../../../infra/configs/base/flux/identity/
 - ../../../../infra/configs/base/apiserver-oidc/identity/
