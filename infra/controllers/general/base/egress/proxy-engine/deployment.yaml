@@ -65,7 +65,10 @@ spec:
           fi
           jq "(.route.rule_set // []) |= map(
             (if .url then
-              .url |= sub(\"^https://raw\\\\.githubusercontent\\\\.com/(?<owner>[^/]+)/(?<repo>[^/]+)/(?<branch>[^/]+)/\"; \"https://gcore.jsdelivr.net/gh/\\(.owner)/\\(.repo)@\\(.branch)/\")
+              .url |= (
+                sub(\"^https://raw\\\\.githubusercontent\\\\.com/(?<owner>[^/]+)/(?<repo>[^/]+)/(?<branch>[^/]+)/\"; \"https://gcore.jsdelivr.net/gh/\\(.owner)/\\(.repo)@\\(.branch)/\")
+                | sub(\"^https://github\\\\.com/(?<owner>[^/]+)/(?<repo>[^/]+)/raw/(?:refs/heads/)?(?<branch>[^/]+)/\"; \"https://gcore.jsdelivr.net/gh/\\(.owner)/\\(.repo)@\\(.branch)/\")
+              )
             else . end)
             | (if (.http_client.detour? == \"rw-direct\" or .http_client.detour? == \"direct\") then
                 .http_client |= del(.detour)
