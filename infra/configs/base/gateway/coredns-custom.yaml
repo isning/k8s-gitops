@@ -4,7 +4,12 @@ metadata:
   name: coredns-custom
   namespace: kube-system
 data:
-  internal-ingress.override: |
-    rewrite stop {
-        name exact llm.isning.moe default-gateway-istio.prod.svc.cluster.local answer auto
+  isning.moe.server: |
+    isning.moe:53 {
+        errors
+        cache 30
+        forward . 172.17.0.53 223.5.5.5 119.29.29.29 {
+            policy sequential
+            health_check 5s
+        }
     }
