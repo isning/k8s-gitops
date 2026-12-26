@@ -1,0 +1,118 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: k8s-gateway
+  namespace: external-dns-system
+spec:
+  releaseName: k8s-gateway
+  interval: 30m
+  timeout: 10m
+  chart:
+    spec:
+      chart: k8s-gateway
+      version: "3.7.4"
+      interval: 12h
+      sourceRef:
+        kind: HelmRepository
+        name: k8s-gateway
+  values:
+    image:
+      registry: codeberg.org
+      repository: k8s-gateway/k8s_gateway
+      tag: "1.8.3@sha256:f692817ed4615526fc8b0749f3aa3e7c61f035280d42bdf38429aa81f31211ca"
+    domain: isning.moe
+    watchedResources:
+      - HTTPRoute
+    filters:
+      gatewayClasses:
+        - istio
+    ttl: 60
+    fallthrough:
+      enabled: true
+    replicaCount: 1
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        cpu: 200m
+        memory: 256Mi
+    podSecurityContext:
+      runAsNonRoot: true
+      runAsUser: 10001
+      runAsGroup: 10001
+      fsGroup: 10001
+      seccompProfile:
+        type: RuntimeDefault
+    securityContext:
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      capabilities:
+        drop:
+          - ALL
+    service:
+      type: ClusterIP
+      clusterIP: 172.17.0.53
+      port: 53
+      useTcp: true
+      ipFamilyPolicy: SingleStack
+      ipFamilies:
+        - IPv4
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              group: apps
+              version: v1
+              kind: Deployment
+              name: k8s-gateway
+            patch: |-
+              - op: add
+                path: /spec/progressDeadlineSeconds
+                value: 1200
+          - target:
+              version: v1
+              kind: ConfigMap
+              name: k8s-gateway
+            patch: |-
+              - op: replace
+                path: /data/Corefile
+                value: |
+                  .:1053 {
+                      # Only address queries should use Gateway records.
+                      view addresses {
+                          expr type() in ['A', 'AAAA']
+                      }
+                      k8s_gateway isning.moe {
+                          resources HTTPRoute
+                          gatewayClasses istio
+                          ttl 60
+                          fallthrough
+                      }
+                      # Never forward back to cluster CoreDNS; resolve external subdomains via public DNS.
+                      forward . 223.5.5.5 8.8.8.8
+                      cache 60
+                      errors
+                      health :8080 {
+                          lameduck 5s
+                      }
+                      ready :8181
+                      prometheus 0.0.0.0:9153
+                      loop
+                      reload
+                  }
+                  .:1053 {
+                      # Public HTTPS/SVCB address hints (e.g. Cloudflare ECH) could bypass split DNS.
+                      template IN HTTPS isning.moe {
+                          rcode NOERROR
+                          fallthrough
+                      }
+                      template IN SVCB isning.moe {
+                          rcode NOERROR
+                          fallthrough
+                      }
+                      # Preserve public TXT/MX/CAA and other non-address records (e.g. ACME DNS-01).
+                      forward . 223.5.5.5 8.8.8.8
+                      cache 60
+                      errors
+                  }
