@@ -281,6 +281,8 @@ spec:
           value: proxy-engine
         - name: PUBLIC_ORIGIN
           value: https://proxy-engine.isning.moe
+        - name: NODE_OPTIONS
+          value: --max-old-space-size=192
         ports:
         - name: http-webui
           containerPort: 8080
@@ -294,10 +296,19 @@ spec:
           httpGet:
             path: /healthz
             port: http-webui
+          timeoutSeconds: 3
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: http-webui
+          initialDelaySeconds: 10
+          periodSeconds: 30
+          timeoutSeconds: 5
+          failureThreshold: 3
         resources:
           requests:
             cpu: 10m
-            memory: 64Mi
+            memory: 128Mi
           limits:
             cpu: 500m
-            memory: 128Mi
+            memory: 256Mi
