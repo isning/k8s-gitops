@@ -153,20 +153,42 @@ const appJwt = (appId) => {
   return `${header}.${payload}.${signer.sign(getPrivateKey(), 'base64url')}`;
 };
 
-const gh = async (base, path, token, opts = {}) => {
-  const res = await fetch(`${base}${path}`, {
-    ...opts,
-    headers: {
-      Authorization: `Bearer ${token}`,
-      Accept: 'application/vnd.github+json',
-      'X-GitHub-Api-Version': '2022-11-28',
-      ...(opts.headers || {}),
-    },
-  });
-  if (!res.ok) {
-    throw new Error(`GitHub ${opts.method || 'GET'} ${path} -> ${res.status} ${await res.text()}`);
+const isTransientFetchError = (err) => {
+  const code = err?.cause?.code || err?.code || '';
+  if (['UND_ERR_SOCKET', 'ECONNRESET', 'ETIMEDOUT', 'EPIPE', 'EAI_AGAIN'].includes(code)) {
+    return true;
   }
-  return res.status === 204 ? null : res.json();
+  return err?.name === 'TypeError' && /fetch failed/i.test(String(err?.message || ''));
+};
+
+const gh = async (base, path, token, opts = {}) => {
+  const maxAttempts = 2;
+  let lastErr;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const res = await fetch(`${base}${path}`, {
+        ...opts,
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github+json',
+          'X-GitHub-Api-Version': '2022-11-28',
+          ...(opts.headers || {}),
+        },
+      });
+      if (!res.ok) {
+        throw new Error(`GitHub ${opts.method || 'GET'} ${path} -> ${res.status} ${await res.text()}`);
+      }
+      return res.status === 204 ? null : res.json();
+    } catch (err) {
+      lastErr = err;
+      if (attempt < maxAttempts && isTransientFetchError(err)) {
+        await new Promise((resolve) => setTimeout(resolve, 150 * attempt));
+        continue;
+      }
+      throw err;
+    }
+  }
+  throw lastErr;
 };
 
 export async function installationToken(repo, cfg = config()) {
