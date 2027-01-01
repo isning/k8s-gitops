@@ -1,0 +1,254 @@
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  labels:
+    app.kubernetes.io/instance: ocr-bridge
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: ocr-bridge
+    app.kubernetes.io/version: 0.5.1
+    helm.sh/chart: ocr-bridge-0.5.1
+  name: ocr-bridge
+  namespace: ocr
+---
+apiVersion: v1
+automountServiceAccountToken: false
+kind: ServiceAccount
+metadata:
+  labels:
+    app.kubernetes.io/instance: ocr-bridge
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: ocr-bridge
+    app.kubernetes.io/version: 0.5.1
+    helm.sh/chart: ocr-bridge-0.5.1
+  name: ocr-bridge-job
+  namespace: ocr
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  labels:
+    app.kubernetes.io/instance: ocr-bridge
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: ocr-bridge
+    app.kubernetes.io/version: 0.5.1
+    helm.sh/chart: ocr-bridge-0.5.1
+  name: ocr-bridge
+  namespace: ocr
+rules:
+- apiGroups:
+  - batch
+  resources:
+  - jobs
+  verbs:
+  - create
+  - get
+- apiGroups:
+  - ''
+  resources:
+  - secrets
+  verbs:
+  - create
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  labels:
+    app.kubernetes.io/instance: ocr-bridge
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: ocr-bridge
+    app.kubernetes.io/version: 0.5.1
+    helm.sh/chart: ocr-bridge-0.5.1
+  name: ocr-bridge
+  namespace: ocr
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: ocr-bridge
+subjects:
+- kind: ServiceAccount
+  name: ocr-bridge
+  namespace: ocr
+---
+apiVersion: v1
+data:
+  GITEA_API_URL: ''
+  GITEA_BOT_LOGIN: ''
+  GITEA_WEB_URL: ''
+  OCR_ALLOWED_ASSOCIATIONS: OWNER
+  OCR_CHECKPOINT: 'true'
+  OCR_COMMANDS: /tsuki-review
+  OCR_CONCURRENCY: '2'
+  OCR_DEMOTE_UNQUOTED_IMPORTANT: 'false'
+  OCR_EFFORT: medium
+  OCR_EXCLUDE: '**/*.pem,**/*.key,**/.env,**/.env.*,**/*.sops.*,**/secret.yaml,**/secrets.yaml'
+  OCR_INCLUDE: ''
+  OCR_INCREMENTAL: 'true'
+  OCR_JOB_DEADLINE_SECONDS: '1800'
+  OCR_JOB_IMAGE: ghcr.io/hybridindie/ocr-job:1.14.3-bridge0.5.1@sha256:a13d917c37609be697bc80aa9d9ada46749576600c613f3a9c3ab174afcc07e1
+  OCR_JOB_SERVICE_ACCOUNT: ocr-bridge-job
+  OCR_LANGUAGE: Chinese
+  OCR_LLM_EXTRA_BODY: ''
+  OCR_LLM_FALLBACK_MODEL: ''
+  OCR_LLM_MODEL: ''
+  OCR_LLM_PROTOCOL: openai
+  OCR_LLM_SECRET_KEY: token
+  OCR_LLM_SECRET_NAME: ocr-llm
+  OCR_LLM_TIMEOUT: '300'
+  OCR_LLM_URL: https://llm.isning.moe/v1
+  OCR_MAX_NITS: '3'
+  OCR_MAX_TOKENS: ''
+  OCR_MAX_TOKENS_BUDGET: '200000'
+  OCR_MAX_TOOLS: ''
+  OCR_NAMESPACE: ocr
+  OCR_NITS_FIRST_ROUND_ONLY: 'true'
+  OCR_PROVIDERS: github
+  OCR_RECEIVER_URL: http://ocr-bridge.ocr.svc.cluster.local:8080
+  OCR_RESOLVE_OUTDATED: 'false'
+  OCR_ROUTE_CATEGORIES: ''
+  OCR_ROUTE_SEVERITY_BELOW: low
+  OCR_SEVERITY_RUBRIC: 'true'
+  OCR_SKIP_UNCHANGED_REBASE: 'true'
+  OCR_TASK_TIMEOUT: ''
+  OCR_USE_ANTHROPIC: 'false'
+  PORT: '8080'
+kind: ConfigMap
+metadata:
+  labels:
+    app.kubernetes.io/instance: ocr-bridge
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: ocr-bridge
+    app.kubernetes.io/version: 0.5.1
+    helm.sh/chart: ocr-bridge-0.5.1
+  name: ocr-bridge
+  namespace: ocr
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app.kubernetes.io/instance: ocr-bridge
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: ocr-bridge
+    app.kubernetes.io/version: 0.5.1
+    helm.sh/chart: ocr-bridge-0.5.1
+  name: ocr-bridge
+  namespace: ocr
+spec:
+  ports:
+  - name: http
+    port: 8080
+    targetPort: http
+  selector:
+    app.kubernetes.io/instance: ocr-bridge
+    app.kubernetes.io/name: ocr-bridge
+  type: ClusterIP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app.kubernetes.io/instance: ocr-bridge
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: ocr-bridge
+    app.kubernetes.io/version: 0.5.1
+    helm.sh/chart: ocr-bridge-0.5.1
+  name: ocr-bridge
+  namespace: ocr
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: ocr-bridge
+      app.kubernetes.io/name: ocr-bridge
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/instance: ocr-bridge
+        app.kubernetes.io/name: ocr-bridge
+    spec:
+      containers:
+      - command:
+        - node
+        - --preserve-symlinks-main
+        - /opt/ocr/receiver.mjs
+        env:
+        - name: OCR_LLM_MODEL
+          valueFrom:
+            secretKeyRef:
+              key: model
+              name: ocr-llm
+        - name: GITHUB_APP_ID
+          valueFrom:
+            secretKeyRef:
+              key: app-id
+              name: ocr-app
+              optional: true
+        - name: GITHUB_WEBHOOK_SECRET
+          valueFrom:
+            secretKeyRef:
+              key: webhook-secret
+              name: ocr-app
+              optional: true
+        - name: GITHUB_APP_PRIVATE_KEY_PATH
+          value: /secrets/private-key.pem
+        - name: NODE_EXTRA_CA_CERTS
+          value: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+        envFrom:
+        - configMapRef:
+            name: ocr-bridge
+        image: docker.io/library/node:24-alpine
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        name: receiver
+        ports:
+        - containerPort: 8080
+          name: http
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          initialDelaySeconds: 2
+          periodSeconds: 5
+        resources:
+          limits:
+            cpu: 500m
+            memory: 256Mi
+          requests:
+            cpu: 50m
+            memory: 64Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+          runAsNonRoot: true
+          runAsUser: 1000
+        volumeMounts:
+        - mountPath: /opt/ocr
+          name: receiver-code
+          readOnly: true
+        - mountPath: /secrets
+          name: github-app
+          readOnly: true
+        - mountPath: /tmp
+          name: tmp
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      serviceAccountName: ocr-bridge
+      volumes:
+      - configMap:
+          name: ocr-receiver-code
+        name: receiver-code
+      - name: github-app
+        secret:
+          secretName: ocr-app
+      - emptyDir: {}
+        name: tmp
