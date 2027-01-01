@@ -1,0 +1,48 @@
+# Include local error replies at ingress without enabling mesh-wide logging.
+apiVersion: telemetry.istio.io/v1
+kind: Telemetry
+metadata:
+  name: ingress-access-logs
+  namespace: kube-system
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: infra-gateway
+  accessLogging:
+  - providers:
+    - name: ingress-json
+    filter:
+      expression: "true"
+---
+apiVersion: telemetry.istio.io/v1
+kind: Telemetry
+metadata:
+  name: ingress-access-logs
+  namespace: prod
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: default-gateway
+  accessLogging:
+  - providers:
+    - name: ingress-json
+    filter:
+      expression: "true"
+---
+apiVersion: telemetry.istio.io/v1
+kind: Telemetry
+metadata:
+  name: ingress-access-logs
+  namespace: staging
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: default-gateway
+  accessLogging:
+  - providers:
+    - name: ingress-json
+    filter:
+      expression: "true"

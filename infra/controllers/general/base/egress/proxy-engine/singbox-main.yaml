@@ -20,7 +20,7 @@ data:
           {
             "type": "tls",
             "server": "one.one.one.one",
-            "detour": "AllNodes",
+            "detour": "自动选择",
             "tag": "remote",
             "domain_resolver": "local"
           },
@@ -136,86 +136,6 @@ data:
           {
             "protocol": "dns",
             "action": "hijack-dns"
-          },
-          {
-            "rule_set": [
-              "anthropic",
-              "google-gemini",
-              "google-deepmind"
-            ],
-            "outbound": "UnitedStates"
-          },
-          {
-            "rule_set": [
-              "geosite-geolocation-!cn"
-            ],
-            "outbound": "AllNodes"
-          },
-          {
-            "rule_set": [
-              "geosite-geolocation-cn",
-              "geoip-cn"
-            ],
-            "outbound": "direct"
-          },
-          {
-            "action": "resolve",
-            "strategy": "prefer_ipv4"
-          },
-          {
-            "ip_is_private": true,
-            "outbound": "direct"
-          },
-          {
-            "rule_set": [
-              "geoip-cn"
-            ],
-            "outbound": "direct"
-          }
-        ],
-        "final": "AllNodes",
-        "rule_set": [
-          {
-            "tag": "geosite-geolocation-cn",
-            "type": "remote",
-            "format": "binary",
-            "url": "https://gcore.jsdelivr.net/gh/SagerNet/sing-geosite@rule-set/geosite-geolocation-cn.srs",
-            "download_detour": "direct"
-          },
-          {
-            "tag": "geosite-geolocation-!cn",
-            "type": "remote",
-            "format": "binary",
-            "url": "https://gcore.jsdelivr.net/gh/SagerNet/sing-geosite@rule-set/geosite-geolocation-!cn.srs",
-            "download_detour": "direct"
-          },
-          {
-            "tag": "anthropic",
-            "type": "remote",
-            "format": "binary",
-            "url": "https://gcore.jsdelivr.net/gh/SagerNet/sing-geosite@rule-set/geosite-anthropic.srs",
-            "download_detour": "direct"
-          },
-          {
-            "tag": "google-gemini",
-            "type": "remote",
-            "format": "binary",
-            "url": "https://gcore.jsdelivr.net/gh/SagerNet/sing-geosite@rule-set/geosite-google-gemini.srs",
-            "download_detour": "direct"
-          },
-          {
-            "tag": "google-deepmind",
-            "type": "remote",
-            "format": "binary",
-            "url": "https://gcore.jsdelivr.net/gh/SagerNet/sing-geosite@rule-set/geosite-google-deepmind.srs",
-            "download_detour": "direct"
-          },
-          {
-            "tag": "geoip-cn",
-            "type": "remote",
-            "format": "binary",
-            "url": "https://gcore.jsdelivr.net/gh/Loyalsoldier/geoip@release/srs/cn.srs",
-            "download_detour": "direct"
           }
         ]
       }

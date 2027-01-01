@@ -187,6 +187,9 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    env:
+      # Pin the comparison baseline even if main advances during this run.
+      DIFF_BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || (github.event.before != '0000000000000000000000000000000000000000' && github.event.before) || 'main' }}
     strategy:
       matrix:
         cluster:
@@ -214,7 +217,7 @@ jobs:
         uses: ./.local/flux-local/action/diff
         continue-on-error: true
         with:
-          live-branch: main
+          live-branch: ${{ env.DIFF_BASE }}
           path: clusters/${{ matrix.cluster }}
           resource: ${{ matrix.resource }}
       - name: Write diff artifact payload
@@ -239,6 +242,7 @@ jobs:
           payload = {
             "cluster": os.environ["CLUSTER"],
             "resource": os.environ["RESOURCE"],
+            "base_ref": os.environ["DIFF_BASE"],
             "outcome": os.environ["DIFF_OUTCOME"],
             "diff": diff,
             "run_url": os.environ["RUN_URL"],

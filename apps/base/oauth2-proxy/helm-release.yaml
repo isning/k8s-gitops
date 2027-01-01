@@ -31,6 +31,9 @@ spec:
         - id: oidc
           provider: oidc
           scope: openid profile email roles offline_access
+          loginURLParameters:
+          - name: prompt
+            default: [consent]
           additionalClaims:
           - roles
           oidcConfig:

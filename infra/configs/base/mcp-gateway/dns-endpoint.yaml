@@ -1,0 +1,16 @@
+---
+apiVersion: externaldns.k8s.io/v1alpha1
+kind: DNSEndpoint
+metadata:
+  name: mcp-gateway-dns
+  namespace: external-dns-system
+spec:
+  endpoints:
+    - dnsName: "mcp.isning.moe"
+      recordType: A
+      recordTTL: 120
+      targets:
+        - 136.175.83.249
+      providerSpecific:
+        - name: external-dns.alpha.kubernetes.io/cloudflare-proxied
+          value: "false"

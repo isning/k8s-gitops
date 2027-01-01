@@ -18,6 +18,11 @@ spec:
         - edgeone_zone_id
   runnerPodTemplate:
     spec:
+      env:
+        - name: TF_REGISTRY_CLIENT_TIMEOUT
+          value: "60"
+        - name: TF_REGISTRY_DISCOVERY_RETRY
+          value: "3"
       envFrom:
         - secretRef:
             name: coder-edgeone
@@ -51,6 +56,11 @@ spec:
         - edgeone_cname
   runnerPodTemplate:
     spec:
+      env:
+        - name: TF_REGISTRY_CLIENT_TIMEOUT
+          value: "60"
+        - name: TF_REGISTRY_DISCOVERY_RETRY
+          value: "3"
       envFrom:
         - secretRef:
             name: coder-edgeone

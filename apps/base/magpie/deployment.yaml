@@ -27,7 +27,7 @@ spec:
           type: RuntimeDefault
       initContainers:
         - name: web-auth
-          image: ghcr.io/yetone/magpie:latest@sha256:6b6638b8b1b7f906d445488877d8cc38630b779a63d7b4a0353bf9805dbe5a21
+          image: ghcr.io/yetone/magpie:latest@sha256:2fe613f70edbb22af84d308417b66bced199e7b391cbfbf18d7dd38c5558954e
           command: ["/bin/sh", "-ec"]
           args:
             - |
@@ -50,10 +50,12 @@ spec:
               mountPath: /run/magpie-auth
       containers:
         - name: magpie
-          image: ghcr.io/yetone/magpie:latest@sha256:6b6638b8b1b7f906d445488877d8cc38630b779a63d7b4a0353bf9805dbe5a21
+          image: ghcr.io/yetone/magpie:latest@sha256:2fe613f70edbb22af84d308417b66bced199e7b391cbfbf18d7dd38c5558954e
           command: ["/bin/sh", "-ec"]
           args:
             - |
+              mkdir -p /config/magpie
+              [ -s /config/magpie/plugins.json ] || (umask 077 && printf '%s\n' '{"plugins":[{"spec":"magpie-gemini-web","kept":true}]}' > /config/magpie/plugins.json)
               export MAGPIE_WEB_KEY="$(cat /run/magpie-auth/key)"
               exec /magpie web --addr 127.0.0.1:3430 --no-open --gateway
           ports:
@@ -95,7 +97,7 @@ spec:
               memory: 128Mi
             limits:
               cpu: "2"
-              memory: 1Gi
+              memory: 2Gi
           volumeMounts:
             - name: config
               mountPath: /config

@@ -9,9 +9,12 @@ spec:
   dependsOn:
     - name: istio-base
     - name: istiod
+    - name: istio-cni
   releaseName: ztunnel
   interval: 30m
   chartRef:
     kind: OCIRepository
     name: helm-chart-ztunnel
     namespace: istio-system
+  values:
+    image: docker.io/istio/ztunnel:1.31.3

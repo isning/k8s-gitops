@@ -20,6 +20,8 @@ spec:
           oauth2:
             provider: OIDC
             issuerURL: https://logto.isning.moe/oidc
+            authURLParams:
+              prompt: consent
             scopes:
             - openid
             - profile

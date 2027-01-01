@@ -1,0 +1,13 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: ocr
+resources:
+  - namespace.yaml
+  - ocr-app.sops.yaml
+  - ocr-llm.sops.yaml
+  - bridge.yaml
+  - route.yaml
+configMapGenerator:
+  - name: ocr-receiver-code
+    files:
+      - receiver.mjs

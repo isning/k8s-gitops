@@ -13,6 +13,7 @@ resources:
   - ../../base/cloudnative-pg/
   - ../../base/victoria-metrics/
   - ../../base/egress/
+  - ../../base/mcp-gateway/
   - ./cloudflare-operator/
   - ./i-reroute/
 

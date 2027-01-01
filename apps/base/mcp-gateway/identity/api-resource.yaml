@@ -1,0 +1,15 @@
+---
+apiVersion: api.logto.m.crossplane.io/v1alpha1
+kind: Resource
+metadata:
+  name: mcp-gateway
+  namespace: prod
+spec:
+  managementPolicies: [Observe, Create, Update, LateInitialize]
+  forProvider:
+    name: MCP Gateway API
+    indicator: https://mcp.isning.moe/mcp
+    accessTokenTtl: 3600
+  providerConfigRef:
+    name: isning-logto
+    kind: ClusterProviderConfig

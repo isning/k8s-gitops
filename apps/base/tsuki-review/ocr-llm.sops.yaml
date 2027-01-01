@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: ocr-llm
+type: Opaque
+data:
+  model: ENC[AES256_GCM,data:ehd3HuGY9f/1TGrf89JTJVWoeB7J3rm1rOfu0Q==,iv:H6x9Rvy3LRA22607/1VDVO5ZYxZ2Bw5S3LcRDDB0KQE=,tag:0qLlMzsg0fkw811QPupu4w==,type:str]
+  token: ENC[AES256_GCM,data:YDP5/t2j0CHlwV2twubUGC+D6JjMsQVyUlOpzp9o7vSAWDlP5GuPlRT22ATuQ1RdBty9gUU9GNJkUmzmcl27mAtwmGCGO29iBdLx+z0eGVoWTkM4,iv:M9TaA9twZpv5fIqRHujd3ie35jz6VffqMY9mI0KgohM=,tag:buL/HQnQU+W6BLLtB+gSwQ==,type:str]
+sops:
+  age:
+    - enc: |
+        -----BEGIN AGE ENCRYPTED FILE-----
+        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBkcGc1czlQWGwxUHRHM2xk
+        dkRzS29FUkJkUWwxUGZTQUdTaFd5a3crSlZRClJPTVhGb2xDV3N5MTVSTjNsMzNS
+        OWE4RDJXcHUzcVh6S0xzRldReEhDRHcKLS0tIE0zWE5JWnpKYWtvU00rTWNZY0hl
+        MDRISkltSlRvMzdTbHdHejliRVZveVkKkzDwkZN1x971Ulp6JwY3erlVeN1iks0I
+        wCHNDS5Sf4J25unhuKysyhb4iGbtNcsVLDQaNE7t78JJkUd4uG7o4w==
+        -----END AGE ENCRYPTED FILE-----
+      recipient: age167wn2qepdh87r0fqks69s0em09fkve4nrpuuxdrvgdr0dfmqpf2q08uzxn
+  encrypted_regex: ^(data|stringData)$
+  lastmodified: "2027-01-01T12:11:43Z"
+  mac: ENC[AES256_GCM,data:zdyjO9h0IfY3mTkBV5uirYYRlKkIrMJ6VvmJTSdV9gEHZoYfdVWHAGH92/1F4GnLNmtxpxrMPJ+IH+eH3DKfxlwzW2DJ3aJ/6iuYuw9VKkELfCF8X4t8gQJbEAA2RQGxYfOein1faBE5pAsFoTF5D7LffKMTrVkuqfKq9FeZzHk=,iv:qgc3sPcWh8P9g4SJ4invqfO7KuwhWdn5bEsMjF+RStQ=,tag:42NyMcHXqkOWlT4AJ8kezA==,type:str]
+  version: 3.13.3

@@ -28,3 +28,24 @@ spec:
     substituteFrom:
     - kind: Secret
       name: kubernetes-cluster-managed-application
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: tsuki-review
+  namespace: flux-system
+spec:
+  interval: 5m
+  dependsOn:
+    - name: infra-configs
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./apps/base/tsuki-review
+  prune: true
+  wait: true
+  timeout: 5m
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age

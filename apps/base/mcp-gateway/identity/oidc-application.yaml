@@ -1,0 +1,28 @@
+---
+apiVersion: application.logto.m.crossplane.io/v1alpha1
+kind: Application
+metadata:
+  name: mcp-gateway
+  namespace: prod
+spec:
+  managementPolicies:
+  - Observe
+  - Create
+  - Update
+  - LateInitialize
+  forProvider:
+    name: MCP Gateway
+    type: Traditional
+    description: Unified MCP Streamable HTTP and OAuth 2.1 Gateway
+    isThirdParty: false
+    redirectUris:
+    - https://mcp.isning.moe/auth/callback
+    postLogoutRedirectUris:
+    - https://mcp.isning.moe/
+    corsAllowedOrigins:
+    - https://mcp.isning.moe
+    oidcClientMetadataExtra: '{"backchannelLogoutSessionRequired":false}'
+    customClientMetadataExtra: '{"idTokenTtl":3600,"refreshTokenTtlInDays":14,"alwaysIssueRefreshToken":false,"rotateRefreshToken":true,"allowTokenExchange":false}'
+  providerConfigRef:
+    name: isning-logto
+    kind: ClusterProviderConfig
