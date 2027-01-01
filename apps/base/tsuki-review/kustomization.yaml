@@ -3,6 +3,8 @@ kind: Kustomization
 namespace: ocr
 resources:
   - namespace.yaml
+  - ocr-app.sops.yaml
+  - ocr-llm.sops.yaml
   - bridge.yaml
   - route.yaml
 configMapGenerator:

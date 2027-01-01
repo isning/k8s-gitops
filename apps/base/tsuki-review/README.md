@@ -8,8 +8,9 @@ image provides OpenCodeReview 1.14.3 and loads our poster via OCR_POSTER.
 
 The private tsukiassistant GitHub App sends pull_request and issue_comment
 events to https://ocr.isning.moe/webhook. Install it on selected isning repos.
-For disaster recovery, provision these externally managed Secrets in ocr before
-starting the receiver. Back them up separately and restart the receiver after rotation.
+Flux decrypts the two SOPS-encrypted Secrets using flux-system/sops-age.
+Edit the encrypted manifests with sops and restart the receiver after rotation.
+Per-Job installation tokens are ephemeral and stay out of Git.
 
 - ocr-app — app-id, webhook-secret, private-key.pem
 - ocr-llm — token and model for the Magpie gateway
