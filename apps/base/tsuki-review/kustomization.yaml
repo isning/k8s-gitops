@@ -8,11 +8,6 @@ resources:
   - bridge.yaml
   - route.yaml
 configMapGenerator:
-  - name: tsuki-poster
-    options:
-      disableNameSuffixHash: true
-    files:
-      - post-review.mjs
   - name: ocr-receiver-code
     files:
       - receiver.mjs
